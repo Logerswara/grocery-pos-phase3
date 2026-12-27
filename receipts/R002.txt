@@ -1,0 +1,19 @@
+----------------------------------------
+             GROCERY RECEIPT
+----------------------------------------
+Receipt ID : R002
+Bill ID : B001
+Milk 1L             2 x    6.50    13.00
+Bread               1 x    3.20     3.20
+Subtotal (RM)                      16.20
+Discount (RM)                       0.00
+Tax (RM)                            0.97
+TOTAL (RM)                         17.17
+----------------------------------------
+Payment ID : P002
+Method     : Card
+Status     : Approved
+Verified by: Contactless
+----------------------------------------
+       Thank you. Please come again.
+----------------------------------------
