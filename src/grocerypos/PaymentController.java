@@ -8,7 +8,7 @@ public class PaymentController {
     private int paymentCount;
     private PaymentFile paymentFile;
     private PaymentGateway gateway;
-    private PaymentUI ui;
+    private PaymentView ui;
     private Receipt currentReceipt;
 
     public PaymentController(Bill[] bills, PaymentGateway gateway, PaymentFile paymentFile) {
@@ -16,16 +16,11 @@ public class PaymentController {
         this.gateway = gateway;
         this.paymentFile = paymentFile;
         this.payments = new Payment[MAX_PAYMENTS];
+        // Old payments are history only; they keep the payment numbers unique.
         this.paymentCount = paymentFile.load(payments, gateway);
-        for (int i = 0; i < paymentCount; i++) {
-            Bill bill = findBill(payments[i].getBillID());
-            if (bill != null) {
-                bill.updateStatus(Bill.PAID);
-            }
-        }
     }
 
-    public void setUI(PaymentUI ui) {
+    public void setUI(PaymentView ui) {
         this.ui = ui;
     }
 
@@ -84,8 +79,12 @@ public class PaymentController {
     // UC12 Generate & Print Receipt
     public void generateReceipt(String billID) {
         Bill bill = findBill(billID);
+        if (bill == null || !bill.isPaid()) {
+            ui.error("This bill has not been paid yet.");
+            return;
+        }
         Payment payment = findPayment(billID);
-        if (bill == null || payment == null) {
+        if (payment == null) {
             ui.error("No payment found for this bill.");
             return;
         }
@@ -125,7 +124,8 @@ public class PaymentController {
     }
 
     private Payment findPayment(String billID) {
-        for (int i = 0; i < paymentCount; i++) {
+        // Newest first, so an old payment with the same bill ID is skipped.
+        for (int i = paymentCount - 1; i >= 0; i--) {
             if (payments[i].getBillID().equalsIgnoreCase(billID)) {
                 return payments[i];
             }

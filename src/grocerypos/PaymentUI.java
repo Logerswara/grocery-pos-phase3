@@ -2,7 +2,7 @@ package grocerypos;
 
 import java.util.Scanner;
 
-public class PaymentUI {
+public class PaymentUI implements PaymentView {
     private PaymentController controller;
     private Scanner input;
 

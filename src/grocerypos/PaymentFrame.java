@@ -6,17 +6,128 @@ package grocerypos;
 
 /**
  *
- * @author ASUS
+ * @author 
  */
-public class PaymentFrame extends javax.swing.JFrame {
+public class PaymentFrame extends javax.swing.JFrame implements PaymentView { 
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PaymentFrame.class.getName());
 
     /**
      * Creates new form PaymentFrame
      */
+        private Bill[] bills;
+    private PaymentController controller;
+    private boolean receiptReady = false;
+
     public PaymentFrame() {
+        this(createSampleBills());
+    }
+
+    public PaymentFrame(Bill[] bills) {
+        this.bills = bills;
         initComponents();
+        controller = new PaymentController(bills, new GuiGateway(), new PaymentFile("payments.txt"));
+        controller.setUI(this);
+        loadBills();
+        updateMethodFields();
+        setLocationRelativeTo(null);
+    }
+
+    private void loadBills() {
+        javax.swing.table.DefaultTableModel model =
+                (javax.swing.table.DefaultTableModel) tblBills.getModel();
+        model.setRowCount(0);
+        for (Bill bill : bills) {
+            model.addRow(new Object[]{bill.getBillID(),
+                String.format("%.2f", bill.getTotal()), bill.getStatus()});
+        }
+    }
+
+    private Bill getSelectedBill() {
+        int row = tblBills.getSelectedRow();
+        if (row == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Please select a bill first.");
+            return null;
+        }
+        return bills[row];
+    }
+
+    // Cash needs an amount; card and e-wallet do not.
+    private void updateMethodFields() {
+        boolean cash = cmbMethod.getSelectedItem().equals("Cash");
+        txtAmount.setEnabled(cash);
+        if (!cash) {
+            txtAmount.setText("");
+        }
+        lblChange.setText("Change (RM): -");
+    }
+
+    private void updateChange() {
+        int row = tblBills.getSelectedRow();
+        if (row == -1) {
+            lblChange.setText("Change (RM): -");
+            return;
+        }
+        try {
+            double change = Double.parseDouble(txtAmount.getText().trim()) - bills[row].getTotal();
+            if (change < 0) {
+                lblChange.setText(String.format("Not enough (short RM %.2f)", -change));
+            } else {
+                lblChange.setText(String.format("Change (RM): %.2f", change));
+            }
+        } catch (NumberFormatException ex) {
+            lblChange.setText("Change (RM): -");
+        }
+    }
+
+    // Sample data. Replaced by the real bills from the Billing module.
+    private static Bill[] createSampleBills() {
+        GroceryItem bread = new GroceryItem("G001", "Gardenia Bread", "Bakery", 4.20, 25, 10);
+        GroceryItem milk = new GroceryItem("G002", "Dutch Lady Milk 1L", "Dairy", 7.50, 15, 8);
+        GroceryItem maggi = new GroceryItem("G003", "Maggi Curry 5-Pack", "Instant Food", 5.80, 12, 15);
+        GroceryItem rice = new GroceryItem("G004", "Jasmine Rice 5kg", "Grains", 32.00, 10, 3);
+
+        Bill[] sample = new Bill[3];
+        sample[0] = new Bill("B001", 2.00, 0.00);
+        sample[0].addItem(rice, 1);
+        sample[0].addItem(milk, 2);
+        sample[1] = new Bill("B002", 0.00, 1.50);
+        sample[1].addItem(bread, 2);
+        sample[1].addItem(maggi, 1);
+        sample[2] = new Bill("B003", 10.00, 0.00);
+        sample[2].addItem(rice, 8);
+        return sample;
+    }
+
+    @Override
+    public void error(String message) {
+        javax.swing.JOptionPane.showMessageDialog(this, message, "Error",
+                javax.swing.JOptionPane.ERROR_MESSAGE);
+    }
+
+    @Override
+    public void showChange(double change) {
+        loadBills();
+        javax.swing.JOptionPane.showMessageDialog(this,
+                String.format("Payment successful.%nChange: RM %.2f", change));
+    }
+
+    @Override
+    public void showSuccessMessage(String method) {
+        loadBills();
+        javax.swing.JOptionPane.showMessageDialog(this, method + " payment approved. Bill is paid.");
+    }
+
+    @Override
+    public void showReceipt(Receipt receipt) {
+        txtReceipt.setText(receipt.getContent());
+        txtReceipt.setCaretPosition(0);
+        receiptReady = true;
+    }
+
+    @Override
+    public void printSuccess(String fileName) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Receipt printed to " + fileName);
     }
 
     /**
@@ -28,21 +139,272 @@ public class PaymentFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        lblTitle = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblBills = new javax.swing.JTable();
+        btnReceipt = new javax.swing.JButton();
+        btnHistory = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        btnBack = new javax.swing.JButton();
+        lblMethod = new javax.swing.JLabel();
+        cmbMethod = new javax.swing.JComboBox<>();
+        lblCash = new javax.swing.JLabel();
+        txtAmount = new javax.swing.JTextField();
+        lblChange = new javax.swing.JLabel();
+        btnPay = new javax.swing.JButton();
+        lblReceipt = new javax.swing.JLabel();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        txtReceipt = new javax.swing.JTextArea();
+        btnPrint = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Payment & Receipt");
+
+        lblTitle.setText(" Payment & Receipt");
+
+        tblBills.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Bill ID", "Total (RM)", "Status"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, true, true
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblBills.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblBillsMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblBills);
+
+        btnReceipt.setText("Receipt");
+        btnReceipt.addActionListener(this::btnReceiptActionPerformed);
+
+        btnHistory.setText("Payment History");
+        btnHistory.addActionListener(this::btnHistoryActionPerformed);
+
+        btnRefresh.setText("Refresh");
+        btnRefresh.addActionListener(this::btnRefreshActionPerformed);
+
+        btnBack.setText("Back");
+        btnBack.addActionListener(this::btnBackActionPerformed);
+
+        lblMethod.setText("Payment Method:");
+
+        cmbMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Cash", "Card", "E-Wallet" }));
+        cmbMethod.addActionListener(this::cmbMethodActionPerformed);
+
+        lblCash.setText("Cash Received (RM):");
+
+        txtAmount.addActionListener(this::txtAmountActionPerformed);
+        txtAmount.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                txtAmountKeyReleased(evt);
+            }
+        });
+
+        lblChange.setText("Change (RM):  -");
+
+        btnPay.setText("Pay");
+        btnPay.addActionListener(this::btnPayActionPerformed);
+
+        lblReceipt.setText("Receipt / History:");
+
+        txtReceipt.setEditable(false);
+        txtReceipt.setColumns(20);
+        txtReceipt.setFont(new java.awt.Font("Monospaced", 0, 10)); // NOI18N
+        txtReceipt.setRows(5);
+        jScrollPane2.setViewportView(txtReceipt);
+
+        btnPrint.setText("Print Receipt");
+        btnPrint.addActionListener(this::btnPrintActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnReceipt)
+                        .addGap(25, 25, 25)
+                        .addComponent(btnHistory)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnRefresh)
+                        .addGap(28, 28, 28)
+                        .addComponent(btnBack)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGap(21, 21, 21)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(lblMethod, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(lblCash, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addComponent(cmbMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(0, 41, Short.MAX_VALUE))
+                                    .addComponent(txtAmount)))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblChange, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                        .addComponent(lblReceipt, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addGap(80, 80, 80)))))
+                        .addContainerGap())
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnPrint)
+                        .addGap(99, 99, 99))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(103, 103, 103)
+                        .addComponent(btnPay)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane2)
+                        .addContainerGap())))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(166, 166, 166)
+                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblMethod)
+                            .addComponent(cmbMethod, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(lblCash)
+                            .addComponent(txtAmount, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addComponent(lblChange)
+                        .addGap(38, 38, 38)
+                        .addComponent(btnPay)
+                        .addGap(26, 26, 26)
+                        .addComponent(lblReceipt)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnReceipt)
+                    .addComponent(btnHistory)
+                    .addComponent(btnRefresh)
+                    .addComponent(btnBack)
+                    .addComponent(btnPrint))
+                .addContainerGap(41, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+loadBills();        // TODO add your handling code here:
+        txtReceipt.setText("");
+        receiptReady = false;
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+dispose();        // TODO add your handling code here:
+    }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnReceiptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReceiptActionPerformed
+Bill bill = getSelectedBill();
+if (bill != null) {
+    controller.generateReceipt(bill.getBillID());
+}        // TODO add your handling code here:
+    }//GEN-LAST:event_btnReceiptActionPerformed
+
+    private void txtAmountActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtAmountActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtAmountActionPerformed
+
+    private void btnPayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPayActionPerformed
+        Bill bill = getSelectedBill();
+        if (bill == null) {
+            return;
+        }
+        String method = (String) cmbMethod.getSelectedItem();
+        if (method.equals("Cash")) {
+            try {
+                double amount = Double.parseDouble(txtAmount.getText().trim());
+                if (!(amount > 0 && amount <= 100000)) {
+                    throw new NumberFormatException();
+                }
+                controller.paymentRequest(bill.getBillID(), amount);
+            } catch (NumberFormatException ex) {
+                error("Enter a valid cash amount, for example 50.00");
+                txtAmount.requestFocus();
+            }
+        } else {
+            controller.paymentRequest(bill.getBillID(), method);
+        }
+    }//GEN-LAST:event_btnPayActionPerformed
+
+    private void btnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrintActionPerformed
+        if (!receiptReady) {
+            error("Show a receipt first.");
+            return;
+        }
+        controller.printReceiptRequest();
+    }//GEN-LAST:event_btnPrintActionPerformed
+
+    private void btnHistoryActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoryActionPerformed
+        Payment[] history = new Payment[100];
+        int count = new PaymentFile("payments.txt").load(history, new GuiGateway());
+        if (count == 0) {
+            txtReceipt.setText("No payment has been saved yet.");
+            receiptReady = false;
+            return;
+        }
+        String text = String.format("%-6s %-6s %-9s %10s%n", "ID", "Bill", "Method", "Total(RM)");
+        double sum = 0;
+        for (int i = 0; i < count; i++) {
+            text += String.format("%-6s %-6s %-9s %10.2f%n", history[i].getPaymentID(),
+                    history[i].getBillID(), history[i].getMethod(), history[i].getTotal());
+            sum += history[i].getTotal();
+        }
+        text += String.format("%nPayments: %d    Collected: RM %.2f", count, sum);
+        txtReceipt.setText(text);
+        txtReceipt.setCaretPosition(0);
+        receiptReady = false;
+    }//GEN-LAST:event_btnHistoryActionPerformed
+
+    private void cmbMethodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbMethodActionPerformed
+        updateMethodFields();
+    }//GEN-LAST:event_cmbMethodActionPerformed
+
+    private void txtAmountKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtAmountKeyReleased
+        updateChange();
+    }//GEN-LAST:event_txtAmountKeyReleased
+
+    private void tblBillsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblBillsMouseClicked
+        txtReceipt.setText("");
+        receiptReady = false;
+        updateChange();
+    }//GEN-LAST:event_tblBillsMouseClicked
 
     /**
      * @param args the command line arguments
@@ -70,5 +432,22 @@ public class PaymentFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnBack;
+    private javax.swing.JButton btnHistory;
+    private javax.swing.JButton btnPay;
+    private javax.swing.JButton btnPrint;
+    private javax.swing.JButton btnReceipt;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JComboBox<String> cmbMethod;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblCash;
+    private javax.swing.JLabel lblChange;
+    private javax.swing.JLabel lblMethod;
+    private javax.swing.JLabel lblReceipt;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JTable tblBills;
+    private javax.swing.JTextField txtAmount;
+    private javax.swing.JTextArea txtReceipt;
     // End of variables declaration//GEN-END:variables
 }
