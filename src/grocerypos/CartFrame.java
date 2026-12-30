@@ -3,6 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package grocerypos;
+import java.io.*;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -18,6 +22,44 @@ public class CartFrame extends javax.swing.JFrame {
     public CartFrame() {
         initComponents();
     }
+    
+    ArrayList<CartItem> cartList = new ArrayList<>();
+    String fileName = "cart_data.txt";
+
+    void clearFields() {
+        txtItemId.setText("");
+        txtItemName.setText("");
+        txtUnitPrice.setText("");
+        spnQuantity.setValue(1);
+    }
+
+    void updateTable() {
+        DefaultTableModel model = (DefaultTableModel) tblCart.getModel();
+        model.setRowCount(0);
+
+        int totalItems = 0;
+        double subtotal = 0;
+
+        for (int i = 0; i < cartList.size(); i++) {
+            CartItem cartItem = cartList.get(i);
+            GroceryItem g = cartItem.getItem();
+            double lineTotal = cartItem.getLineTotal();
+
+            model.addRow(new Object[]{
+                g.getItemId(),
+                g.getItemName(),
+                g.getPrice(),
+                cartItem.getQty(),
+                lineTotal
+            });
+
+            totalItems = totalItems + cartItem.getQty();
+            subtotal = subtotal + lineTotal;
+        }
+
+        jLabel5.setText("Total Items: " + totalItems);
+        jLabel6.setText("Subtotal: RM " + String.format("%.2f", subtotal));
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -28,21 +70,399 @@ public class CartFrame extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlHeader = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblCashier = new javax.swing.JLabel();
+        pnlInput = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        txtItemId = new javax.swing.JTextField();
+        txtItemName = new javax.swing.JTextField();
+        txtUnitPrice = new javax.swing.JTextField();
+        jLabel2 = new javax.swing.JLabel();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        spnQuantity = new javax.swing.JSpinner();
+        btnAddItem = new javax.swing.JButton();
+        btnUpdateQty = new javax.swing.JButton();
+        btnClearForm = new javax.swing.JButton();
+        pnlTable = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblCart = new javax.swing.JTable();
+        pnlBottom = new javax.swing.JPanel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        btnRemoveItem = new javax.swing.JButton();
+        btnClearCart = new javax.swing.JButton();
+        btnSaveCart = new javax.swing.JButton();
+        btnLoadCart = new javax.swing.JButton();
+        btnBackMenu = new javax.swing.JButton();
+        btnProceedBilling = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("GroceryPOS - Shopping Cart");
+
+        pnlHeader.setBackground(new java.awt.Color(24, 68, 52));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTitle.setForeground(java.awt.Color.white);
+        lblTitle.setText("SHOPPING CART MANAGEMENT");
+
+        lblCashier.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblCashier.setForeground(java.awt.Color.white);
+        lblCashier.setText("Cashier: Active");
+
+        javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(pnlHeaderLayout);
+        pnlHeaderLayout.setHorizontalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(59, 59, 59)
+                .addComponent(lblTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 324, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblCashier, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(31, 31, 31))
+        );
+        pnlHeaderLayout.setVerticalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTitle)
+                    .addComponent(lblCashier))
+                .addContainerGap(24, Short.MAX_VALUE))
+        );
+
+        pnlInput.setBorder(javax.swing.BorderFactory.createTitledBorder("Item Details"));
+
+        jLabel1.setText("Item ID");
+
+        txtItemName.setEditable(false);
+
+        txtUnitPrice.setEditable(false);
+
+        jLabel2.setText("Item Name");
+
+        jLabel3.setText("Unit Price (RM)");
+
+        jLabel4.setText("Quantity");
+
+        spnQuantity.setModel(new javax.swing.SpinnerNumberModel(1, 1, null, 1));
+
+        btnAddItem.setText("Add to Cart");
+        btnAddItem.addActionListener(this::btnAddItemActionPerformed);
+
+        btnUpdateQty.setText("Update Quantity");
+        btnUpdateQty.addActionListener(this::btnUpdateQtyActionPerformed);
+
+        btnClearForm.setText("Clear");
+        btnClearForm.addActionListener(this::btnClearFormActionPerformed);
+
+        javax.swing.GroupLayout pnlInputLayout = new javax.swing.GroupLayout(pnlInput);
+        pnlInput.setLayout(pnlInputLayout);
+        pnlInputLayout.setHorizontalGroup(
+            pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlInputLayout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 68, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(txtItemName, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtItemId, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtUnitPrice, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(38, 38, 38))
+            .addGroup(pnlInputLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnAddItem)
+                    .addComponent(btnUpdateQty)
+                    .addComponent(btnClearForm))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pnlInputLayout.setVerticalGroup(
+            pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlInputLayout.createSequentialGroup()
+                .addGap(27, 27, 27)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(txtItemId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(28, 28, 28)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtItemName, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2))
+                .addGap(33, 33, 33)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtUnitPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3))
+                .addGap(30, 30, 30)
+                .addGroup(pnlInputLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel4)
+                    .addComponent(spnQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(45, 45, 45)
+                .addComponent(btnAddItem)
+                .addGap(18, 18, 18)
+                .addComponent(btnUpdateQty)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnClearForm)
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+
+        pnlTable.setBorder(javax.swing.BorderFactory.createTitledBorder("Current Cart Items"));
+
+        tblCart.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Item ID", "Item Name", "Unit Price (RM)", "Quantity", "Subtotal (RM)"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(tblCart);
+
+        javax.swing.GroupLayout pnlTableLayout = new javax.swing.GroupLayout(pnlTable);
+        pnlTable.setLayout(pnlTableLayout);
+        pnlTableLayout.setHorizontalGroup(
+            pnlTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlTableLayout.createSequentialGroup()
+                .addGap(37, 37, 37)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(65, Short.MAX_VALUE))
+        );
+        pnlTableLayout.setVerticalGroup(
+            pnlTableLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlTableLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 333, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(19, Short.MAX_VALUE))
+        );
+
+        jLabel5.setText("Total Items: 0");
+
+        jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        jLabel6.setText("Subtotal: RM 0.00");
+
+        btnRemoveItem.setText("Remove Selected");
+        btnRemoveItem.addActionListener(this::btnRemoveItemActionPerformed);
+
+        btnClearCart.setText("Clear Cart");
+        btnClearCart.addActionListener(this::btnClearCartActionPerformed);
+
+        btnSaveCart.setText("Save Cart");
+        btnSaveCart.addActionListener(this::btnSaveCartActionPerformed);
+
+        btnLoadCart.setText("Load Cart");
+        btnLoadCart.addActionListener(this::btnLoadCartActionPerformed);
+
+        btnBackMenu.setText("← Back to Menu");
+        btnBackMenu.addActionListener(this::btnBackMenuActionPerformed);
+
+        btnProceedBilling.setText("Proceed to Billing →");
+        btnProceedBilling.addActionListener(this::btnProceedBillingActionPerformed);
+
+        javax.swing.GroupLayout pnlBottomLayout = new javax.swing.GroupLayout(pnlBottom);
+        pnlBottom.setLayout(pnlBottomLayout);
+        pnlBottomLayout.setHorizontalGroup(
+            pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBottomLayout.createSequentialGroup()
+                .addGap(19, 19, 19)
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel6, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(109, 109, 109)
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnRemoveItem)
+                    .addComponent(btnClearCart))
+                .addGap(39, 39, 39)
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnSaveCart)
+                    .addComponent(btnLoadCart))
+                .addGap(55, 55, 55)
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnProceedBilling)
+                    .addComponent(btnBackMenu))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pnlBottomLayout.setVerticalGroup(
+            pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBottomLayout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(btnRemoveItem)
+                    .addComponent(btnSaveCart)
+                    .addComponent(btnBackMenu))
+                .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlBottomLayout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jLabel6)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlBottomLayout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 22, Short.MAX_VALUE)
+                        .addGroup(pnlBottomLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnClearCart)
+                            .addComponent(btnLoadCart)
+                            .addComponent(btnProceedBilling))
+                        .addGap(20, 20, 20))))
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(16, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(pnlHeader, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(pnlInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(pnlTable, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(pnlBottom, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(14, 14, 14))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(pnlInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(26, 26, 26)
+                        .addComponent(pnlTable, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlBottom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAddItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddItemActionPerformed
+        String id = txtItemId.getText();
+        String name = txtItemName.getText();
+        String priceText = txtUnitPrice.getText();
+        int qty = (Integer) spnQuantity.getValue();
+
+        if (id.equals("") || name.equals("") || priceText.equals("")) {
+            JOptionPane.showMessageDialog(this, "Please fill all fields.");
+            return;
+        }
+
+        double price = Double.parseDouble(priceText);
+        GroceryItem g = new GroceryItem(id, name, "General", price, qty, 5);
+        CartItem item = new CartItem(g, qty);
+        cartList.add(item);
+
+        updateTable();
+        clearFields();
+    }//GEN-LAST:event_btnAddItemActionPerformed
+
+    private void btnUpdateQtyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateQtyActionPerformed
+        int row = tblCart.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a row first.");
+            return;
+        }
+
+        int qty = (Integer) spnQuantity.getValue();
+        cartList.get(row).setQty(qty);
+        updateTable();
+    }//GEN-LAST:event_btnUpdateQtyActionPerformed
+
+    private void btnClearFormActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearFormActionPerformed
+        clearFields();
+    }//GEN-LAST:event_btnClearFormActionPerformed
+
+    private void btnRemoveItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveItemActionPerformed
+        int row = tblCart.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Please select a row to remove.");
+            return;
+        }
+
+        cartList.remove(row);
+        updateTable();
+    }//GEN-LAST:event_btnRemoveItemActionPerformed
+
+    private void btnClearCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearCartActionPerformed
+        cartList.clear();
+        updateTable();
+    }//GEN-LAST:event_btnClearCartActionPerformed
+
+    private void btnSaveCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveCartActionPerformed
+        try {
+            FileWriter fw = new FileWriter(fileName);
+            for (int i = 0; i < cartList.size(); i++) {
+                CartItem cartItem = cartList.get(i);
+                GroceryItem g = cartItem.getItem();
+                fw.write(g.getItemId() + "," + g.getItemName() + "," + g.getCategory() + "," + g.getPrice() + "," + cartItem.getQty() + "\n");
+            }
+            fw.close();
+            JOptionPane.showMessageDialog(this, "Saved!");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error saving file.");
+        }
+    }//GEN-LAST:event_btnSaveCartActionPerformed
+
+    private void btnLoadCartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoadCartActionPerformed
+        try {
+            File file = new File(fileName);
+            if (!file.exists()) {
+                JOptionPane.showMessageDialog(this, "No saved file.");
+                return;
+            }
+
+            cartList.clear();
+            BufferedReader br = new BufferedReader(new FileReader(file));
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+                String id = data[0];
+                String name = data[1];
+                String category = data[2];
+                double price = Double.parseDouble(data[3]);
+                int qty = Integer.parseInt(data[4]);
+                GroceryItem g = new GroceryItem(id, name, category, price, qty, 5);
+                cartList.add(new CartItem(g, qty));
+            }
+            br.close();
+            updateTable();
+            JOptionPane.showMessageDialog(this, "Loaded!");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error loading file.");
+        }
+    }//GEN-LAST:event_btnLoadCartActionPerformed
+
+    private void btnBackMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackMenuActionPerformed
+        MainMenuFrame menu = new MainMenuFrame();
+        menu.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnBackMenuActionPerformed
+
+    private void btnProceedBillingActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProceedBillingActionPerformed
+        if (cartList.size() == 0) {
+            JOptionPane.showMessageDialog(this, "Cart is empty.");
+            return;
+        }
+        grocerypos.billing.BillingFrame billing = new grocerypos.billing.BillingFrame();
+        billing.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnProceedBillingActionPerformed
 
     /**
      * @param args the command line arguments
@@ -70,5 +490,32 @@ public class CartFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAddItem;
+    private javax.swing.JButton btnBackMenu;
+    private javax.swing.JButton btnClearCart;
+    private javax.swing.JButton btnClearForm;
+    private javax.swing.JButton btnLoadCart;
+    private javax.swing.JButton btnProceedBilling;
+    private javax.swing.JButton btnRemoveItem;
+    private javax.swing.JButton btnSaveCart;
+    private javax.swing.JButton btnUpdateQty;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblCashier;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBottom;
+    private javax.swing.JPanel pnlHeader;
+    private javax.swing.JPanel pnlInput;
+    private javax.swing.JPanel pnlTable;
+    private javax.swing.JSpinner spnQuantity;
+    private javax.swing.JTable tblCart;
+    private javax.swing.JTextField txtItemId;
+    private javax.swing.JTextField txtItemName;
+    private javax.swing.JTextField txtUnitPrice;
     // End of variables declaration//GEN-END:variables
 }
